@@ -1,56 +1,123 @@
 <!doctype html>
 <html lang="hi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Bihar Bike Explorer 3D — Demo</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101a1d">
+<title>Bihar Bike Explorer — 3D Ride</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101923;color:#fff;font-family:system-ui,Arial;overflow:hidden}
-#game{display:block;width:100vw;height:100dvh;background:linear-gradient(#75c7ed 0%,#c5e9f2 45%,#5b9d45 46%,#32652f 100%)}
-.panel{position:fixed;left:12px;top:12px;background:#101923dd;padding:12px 14px;border:1px solid #ffffff35;border-radius:14px;max-width:calc(100vw - 24px);backdrop-filter:blur(8px)}
-h1{font-size:17px;margin:0 0 6px}.sub{font-size:12px;color:#c9d6df}.controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;pointer-events:none}
-.pad{display:flex;gap:12px;pointer-events:auto}.ctrl{width:64px;height:64px;border-radius:50%;border:2px solid #ffffff99;background:#101923bb;color:white;font-size:25px;font-weight:bold;touch-action:none}
-#go{width:76px;height:76px;background:#e58b24dd}.topright{position:fixed;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:48%}
-select,button{border:0;border-radius:10px;padding:10px;background:#142333;color:white;font-weight:600}#mapbtn{background:#f3b13b;color:#17202a}
-#status{position:fixed;bottom:106px;left:50%;transform:translateX(-50%);background:#101923cc;padding:8px 12px;border-radius:20px;font-size:13px;white-space:nowrap}
-#map{display:none;position:fixed;inset:0;background:#101923f2;padding:20px;overflow:auto}#map h2{margin:12px 0}.districts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.place{padding:16px;background:#1c3444;border:1px solid #ffffff30;border-radius:12px;text-align:left;color:white}#close{margin-top:14px;background:#e58b24;color:#111}
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#f7f7f2;background:#101a1d;font-synthesis:none}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#101a1d}#game{position:fixed;inset:0;width:100%;height:100%;display:block}.glass{background:linear-gradient(135deg,#111c20eF,#162328c9);border:1px solid #ffffff22;box-shadow:0 14px 45px #0005;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:18px}.brand{position:fixed;top:18px;left:18px;padding:13px 17px;min-width:224px}.brand h1{font-size:16px;letter-spacing:.02em;margin:0 0 3px}.brand .sub{font-size:11px;color:#bad0cb}.location{font-size:12px;margin-top:10px;color:#f4d8a0}.topbar{position:fixed;top:18px;right:18px;display:flex;align-items:center;gap:9px}.select-wrap{position:relative}select,.action{font:600 12px inherit;color:#f8f7f0;background:#142125;border:1px solid #ffffff25;border-radius:12px;padding:11px 13px;outline:none}select{min-width:142px}.action{cursor:pointer;transition:transform .15s,background .15s}.action:hover{background:#263b3c;transform:translateY(-1px)}.action.gold{background:#eaa842;color:#17201c;border-color:#f9d28a}.action.gold:hover{background:#f4bd5d}.view{position:fixed;right:18px;top:76px;padding:10px 13px}.hud{position:fixed;right:18px;bottom:20px;min-width:140px;text-align:right;padding:12px 16px}.hud-label{font-size:10px;text-transform:uppercase;letter-spacing:.18em;color:#b7c5bf}.speedline{display:flex;align-items:baseline;justify-content:flex-end;gap:7px}.speedline strong{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}.speedline span{font-size:11px;color:#cad4d0}.distance{font-size:11px;color:#cad4d0;margin-top:3px}.status{position:fixed;left:50%;bottom:27px;transform:translateX(-50%);max-width:min(60vw,520px);padding:9px 15px;text-align:center;font-size:12px;color:#eef0e8;white-space:nowrap}.controls{position:fixed;left:18px;bottom:18px;display:flex;align-items:flex-end;gap:10px}.control-group{display:flex;gap:9px}.ctrl{width:55px;height:55px;padding:0;border:1px solid #ffffff55;border-radius:50%;color:#fff;background:#142125c9;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;cursor:pointer;box-shadow:0 7px 18px #0005}.ctrl:active,.ctrl.pressed{background:#d58f2e;color:#17201c;transform:scale(.96)}.ctrl.go{width:66px;height:66px;background:#eaa842;color:#17201c;font-size:23px;border-color:#f7d08d}.ctrl.brake{font-size:17px}.map{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:20px;background:#071012c9;backdrop-filter:blur(12px)}.map.open{display:flex}.map-card{width:min(680px,100%);max-height:min(86vh,780px);overflow:auto;padding:22px}.map-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.map h2{font-size:20px;margin:0 0 5px}.map p{font-size:12px;color:#b5c4be;margin:0 0 17px}.districts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.district-title{grid-column:1/-1;color:#efc276;font-size:12px;font-weight:700;padding:9px 2px 2px}.place{padding:12px;text-align:left;color:#f5f4ed;background:#182629;border:1px solid #ffffff1c;border-radius:12px;cursor:pointer;font:500 13px inherit}.place:hover{border-color:#eab252;background:#263635}.close{padding:9px 12px}.loader{position:fixed;inset:0;display:grid;place-items:center;background:#132328;color:#f7f2e8;z-index:10;text-align:center;padding:24px}.loader.hidden{display:none}.loader strong{display:block;margin-bottom:8px}.loader small{color:#bdc9c3}.error{color:#ffd39b;max-width:520px;line-height:1.6}@media(max-width:640px){.brand{top:10px;left:10px;padding:10px 12px;min-width:0}.brand h1{font-size:14px}.brand .sub{font-size:10px}.location{font-size:10px;margin-top:7px}.topbar{top:10px;right:10px;gap:6px}.topbar select,.topbar .action{padding:9px 10px;font-size:11px}.topbar select{min-width:0;max-width:130px}.view{right:10px;top:61px;padding:8px 10px;font-size:11px}.controls{left:10px;bottom:14px;gap:7px}.control-group{gap:7px}.ctrl{width:47px;height:47px;font-size:18px}.ctrl.go{width:57px;height:57px}.hud{right:10px;bottom:13px;min-width:112px;padding:9px 11px}.speedline strong{font-size:28px}.status{bottom:85px;max-width:76vw;font-size:10px;padding:8px 11px}.districts{grid-template-columns:1fr}.map-card{padding:17px}.map h2{font-size:18px}}@media(max-width:390px){.brand .sub{display:none}.brand{top:9px}.topbar{top:62px;left:10px;right:auto}.view{top:62px;right:10px}.status{bottom:79px}}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-<div class="panel"><h1>🏍️ Bihar Bike Explorer 3D</h1><div class="sub">3D-style riding demo • शुरुआती संस्करण</div><div id="info">जिला: दरभंगा | जगह: लहेरियासराय</div></div>
-<div class="topright"><select id="bike"><option>Yamaha R15</option><option>Hero Splendor</option><option>TVS Apache</option><option>Honda Activa</option><option>Royal Enfield Bullet</option></select><button id="mapbtn">🗺️ जगह चुनें</button></div>
-<div id="status">चलाने के लिए तीर दबाएँ या स्क्रीन के बटन छुएँ</div>
-<div class="controls"><div class="pad"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><div class="pad"><button class="ctrl" id="brake">■</button><button class="ctrl" id="go">▲</button></div></div>
-<div id="map"><h2>🗺️ अपना जिला और जगह चुनें</h2><p class="sub">यह अभी डेमो लोकेशन सूची है; असली गाँव/सड़क मैप अगले चरण में जोड़ा जाएगा।</p><div class="districts" id="places"></div><button id="close">वापस गेम में</button></div>
-<script>
-const c=document.getElementById('game'),ctx=c.getContext('2d');let w,h,steer=0,speed=0,dist=0,roadShift=0;
-function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);w=innerWidth;h=innerHeight}addEventListener('resize',resize);resize();
-let district='दरभंगा',place='लहेरियासराय';
+<canvas id="game" aria-label="बिहार के ग्रामीण रास्ते पर 3D बाइक राइड"></canvas>
+<section class="brand glass"><h1>🏍️ बिहार बाइक एक्सप्लोरर</h1><div class="sub">लाइफलाइक 3D राइडिंग अनुभव</div><div class="location" id="info">📍 दरभंगा · लहेरियासराय</div></section>
+<div class="topbar"><select id="bike" aria-label="बाइक चुनें"><option>Yamaha R15</option><option>Hero Splendor</option><option>TVS Apache</option><option>Honda Activa</option><option>Royal Enfield Bullet</option></select><button class="action gold" id="mapbtn">🗺️ जगह चुनें</button></div>
+<button class="action view glass" id="viewbtn">◉ पीछे का दृश्य</button>
+<div class="hud glass"><div class="hud-label">रफ्तार</div><div class="speedline"><strong id="speed">0</strong><span>km/h</span></div><div class="distance" id="distance">दूरी 0.00 km</div></div>
+<div class="status glass" id="status">▲ एक्सेलरेट दबाकर राइड शुरू करें</div>
+<div class="controls"><div class="control-group"><button class="ctrl" id="left" aria-label="बाएँ मुड़ें">◀</button><button class="ctrl" id="right" aria-label="दाएँ मुड़ें">▶</button></div><div class="control-group"><button class="ctrl brake" id="brake" aria-label="ब्रेक">■</button><button class="ctrl go" id="go" aria-label="एक्सेलरेट">▲</button></div></div>
+<div class="map" id="map"><div class="map-card glass"><div class="map-head"><div><h2>अपना अगला पड़ाव चुनें</h2><p>बिहार के शहरों और कस्बों में घूमने के लिए जगह चुनें।</p></div><button class="action close" id="close">✕ बंद करें</button></div><div class="districts" id="places"></div></div></div>
+<div class="loader" id="loader"><div><strong>3D दुनिया तैयार हो रही है…</strong><small>बिहार की सड़कों पर आपकी राइड बस शुरू होने वाली है।</small></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const canvas=document.getElementById('game');
+const loader=document.getElementById('loader');
+const statusEl=document.getElementById('status');
+let renderer;
+try{
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+}catch(error){
+  loader.innerHTML='<div class="error"><strong>इस डिवाइस पर 3D दृश्य शुरू नहीं हो पाया।</strong><small>कृपया WebGL समर्थित आधुनिक ब्राउज़र में पेज खोलें।</small></div>';
+  throw error;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#9bc9d0');
+scene.fog=new THREE.FogExp2('#b9d3c9',0.009);
+const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,260);
+camera.position.set(0,4.6,9.5);
+scene.add(new THREE.HemisphereLight('#e9f5ff','#59633a',2.1));
+const sun=new THREE.DirectionalLight('#fff0cc',3.1);
+sun.position.set(-24,35,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=28;sun.shadow.camera.bottom=-24;scene.add(sun);
+
+const mat=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const grassMat=mat('#6f913f'),roadMat=mat('#494c49'),edgeMat=mat('#c3aa72'),lineMat=mat('#e8d99d'),trunkMat=mat('#6b4930');
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,270),grassMat);ground.rotation.x=-Math.PI/2;ground.position.set(0,-.12,-90);ground.receiveShadow=true;scene.add(ground);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(9.4,270),roadMat);road.rotation.x=-Math.PI/2;road.position.set(0,-.035,-90);road.receiveShadow=true;scene.add(road);
+for(const side of [-1,1]){const shoulder=new THREE.Mesh(new THREE.PlaneGeometry(1.05,270),edgeMat);shoulder.rotation.x=-Math.PI/2;shoulder.position.set(side*5.2,-.025,-90);scene.add(shoulder);const verge=new THREE.Mesh(new THREE.PlaneGeometry(5,270),mat('#91a34f'));verge.rotation.x=-Math.PI/2;verge.position.set(side*7.8,-.07,-90);scene.add(verge)}
+const dashes=[];for(let i=0;i<30;i++){const dash=new THREE.Mesh(new THREE.PlaneGeometry(.13,2.4),lineMat);dash.rotation.x=-Math.PI/2;dash.position.set(0,-.014,-i*8-4);scene.add(dash);dashes.push(dash)}
+
+const scenery=[];
+const boxGeo=new THREE.BoxGeometry(1,1,1),sphereGeo=new THREE.SphereGeometry(1,12,10),cylinderGeo=new THREE.CylinderGeometry(1,1,1,10);
+function addMesh(parent,geometry,material,position,scale){const m=new THREE.Mesh(geometry,material);m.position.set(...position);m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function makeTree(group,x,z,scale=1){addMesh(group,cylinderGeo,trunkMat,[x,.72*scale,z],[.22*scale,1.45*scale,.22*scale]);const crown=mat(['#47753b','#567f3e','#648443'][Math.floor(Math.random()*3)]);addMesh(group,sphereGeo,crown,[x,1.75*scale,z],[.92*scale,1.05*scale,.88*scale]);addMesh(group,sphereGeo,crown,[x-.45*scale,1.47*scale,z+.12*scale],[.62*scale,.7*scale,.64*scale]);addMesh(group,sphereGeo,crown,[x+.42*scale,1.53*scale,z-.13*scale],[.65*scale,.72*scale,.65*scale])}
+function makeHouse(group,x,z){const colors=['#d6b889','#e2c89b','#c89b71','#d5d1b8'];const wall=mat(colors[Math.floor(Math.random()*colors.length)]),roof=mat(Math.random()>.5?'#874d35':'#a35d3c');const width=1.8+Math.random()*1.3,height=1.35+Math.random()*.55;addMesh(group,boxGeo,wall,[x,height/2,z],[width,height,1.7]);const r=addMesh(group,new THREE.ConeGeometry(1,1,4),roof,[x,height+.28,z],[width*.78,.68,1.05]);r.rotation.y=Math.PI/4;addMesh(group,boxGeo,mat('#573d2e'),[x+.35,.44,z+.86],[.38,.88,.055]);for(const dx of [-.46,.46])addMesh(group,boxGeo,mat('#8bc3c2'),[x+dx,.92,z+.87],[.28,.28,.06]);}
+for(let i=0;i<34;i++){
+  const side=i%2?1:-1,z=-10-Math.floor(i/2)*10.5,group=new THREE.Group();group.position.set(side*(8+Math.random()*8),0,z);
+  if(i%5===0){makeHouse(group,(Math.random()-.5)*1.7,0);makeTree(group,side*.9,-1.2,.9+Math.random()*.35)}else{makeTree(group,(Math.random()-.5)*1.8,0,.8+Math.random()*.55);if(i%3===0)makeTree(group,side*1.7,-2,.7)}
+  scene.add(group);scenery.push(group)
+}
+// Low crop rows and distant tree line give the flat countryside depth.
+for(const side of [-1,1])for(let row=0;row<5;row++){const crops=new THREE.Group();for(let i=0;i<28;i++){const stalk=addMesh(crops,cylinderGeo,mat(i%3===0?'#9b9b45':'#829542'),[0,.32,-i*6],[.035,.64,.035]);stalk.position.x=(row*.8+Math.random()*.18)*side}crops.position.x=side*13;scene.add(crops);scenery.push(crops)}
+
+const bike=new THREE.Group();scene.add(bike);
+const rubber=mat('#171a1b',.72),metal=mat('#aab5b1',.3,.72),darkMetal=mat('#303638',.45,.62),seatMat=mat('#181c1d'),glassMat=new THREE.MeshPhysicalMaterial({color:'#69b9cf',roughness:.13,metalness:.15,transparent:true,opacity:.52}),lampMat=new THREE.MeshStandardMaterial({color:'#fff1c1',emissive:'#ffcb64',emissiveIntensity:1.4});
+const frameMat=mat('#e5a633',.34,.38),bodyMat=new THREE.MeshStandardMaterial({color:'#d94832',roughness:.32,metalness:.28});
+function rod(parent,a,b,r,material){const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),delta=end.clone().sub(start),mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,delta.length(),10),material);mesh.position.copy(start.add(end).multiplyScalar(.5));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());mesh.castShadow=true;parent.add(mesh);return mesh}
+function wheel(z){const group=new THREE.Group();group.position.set(0,.52,z);bike.add(group);const tire=new THREE.Mesh(new THREE.TorusGeometry(.43,.075,10,28),rubber);tire.rotation.y=Math.PI/2;tire.castShadow=true;group.add(tire);const rim=new THREE.Mesh(new THREE.TorusGeometry(.31,.025,8,24),metal);rim.rotation.y=Math.PI/2;group.add(rim);const hub=addMesh(group,cylinderGeo,darkMetal,[0,0,0],[.09,.12,.12]);hub.rotation.z=Math.PI/2;for(let i=0;i<8;i++){const a=i*Math.PI/4;rod(group,[0,Math.sin(a)*.28,Math.cos(a)*.28],[0,Math.sin(a+Math.PI)*.28,Math.cos(a+Math.PI)*.28],.012,metal)}return group}
+const frontWheel=wheel(-.99),rearWheel=wheel(.96);
+rod(bike,[0,.65,.84],[0,1.12,.22],.075,frameMat);rod(bike,[0,1.12,.22],[0,.67,-.82],.065,frameMat);rod(bike,[0,.67,.84],[0,.67,-.82],.06,darkMetal);rod(bike,[0,.69,.79],[0,.56,.96],.045,metal);
+const tank=addMesh(bike,sphereGeo,bodyMat,[0,1.23,-.14],[.48,.36,.68]);tank.rotation.x=-.12;
+addMesh(bike,boxGeo,seatMat,[0,1.22,.51],[.58,.16,.72]);
+addMesh(bike,sphereGeo,darkMetal,[0,.86,.05],[.34,.3,.45]);
+addMesh(bike,boxGeo,mat('#ffb13b',.35,.25),[0,.91,.93],[.28,.2,.16]);
+addMesh(bike,sphereGeo,lampMat,[0,1.41,-.91],[.19,.16,.1]);
+const screen=addMesh(bike,new THREE.SphereGeometry(1,14,10),glassMat,[0,1.58,-.64],[.34,.36,.13]);screen.scale.y=.35;
+rod(bike,[-.43,1.22,-.68],[-.38,.57,-.96],.045,metal);rod(bike,[.43,1.22,-.68],[.38,.57,-.96],.045,metal);
+rod(bike,[-.48,1.32,-.54],[.48,1.32,-.54],.035,darkMetal);addMesh(bike,sphereGeo,mat('#111719',.25,.25),[0,1.37,-.54],[.11,.1,.1]);
+// Rider silhouette with jacket, arms, trousers and a full-face helmet.
+const rider=new THREE.Group();bike.add(rider);addMesh(rider,sphereGeo,mat('#253b3d'),[0,1.78,.44],[.37,.53,.31]);addMesh(rider,sphereGeo,mat('#273034'),[0,1.42,.54],[.27,.42,.28]);addMesh(rider,sphereGeo,mat('#20282a'),[0,2.34,.31],[.29,.31,.28]);addMesh(rider,sphereGeo,mat('#e5a633',.26,.25),[0,2.37,.49],[.19,.12,.12]);
+for(const side of [-1,1]){rod(rider,[side*.24,1.97,.28],[side*.39,1.35,-.52],.105,mat('#283739'));addMesh(rider,sphereGeo,mat('#181d1e'),[side*.4,1.32,-.56],[.11,.09,.12]);rod(rider,[side*.16,1.47,.55],[side*.24,.72,.79],.13,mat('#283033'));}
+
+const bikeColors={'Yamaha R15':'#14a6cf','Hero Splendor':'#dd3530','TVS Apache':'#f08022','Honda Activa':'#bf344a','Royal Enfield Bullet':'#32744d'};
+document.getElementById('bike').addEventListener('change',e=>{bodyMat.color.set(bikeColors[e.target.value]||'#d94832');document.getElementById('status').textContent=e.target.value+' तैयार है — अब राइड शुरू करें'});
+let speed=0,steer=0,distance=0,viewMode='chase',accelerating=false,braking=false;
+const keys=new Set(),clock=new THREE.Clock();
+function setView(){viewMode=viewMode==='chase'?'rider':'chase';document.getElementById('viewbtn').textContent=viewMode==='chase'?'◉ पीछे का दृश्य':'◎ राइडर का दृश्य'}
+document.getElementById('viewbtn').addEventListener('click',setView);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);
+function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.05);const acceleratingNow=accelerating||keys.has('ArrowUp')||keys.has('w')||keys.has('W');const brakingNow=braking||keys.has('ArrowDown')||keys.has('s')||keys.has('S');
+  if(acceleratingNow)speed=Math.min(110,speed+26*dt);else speed=Math.max(0,speed-3.8*dt);if(brakingNow)speed=Math.max(0,speed-75*dt);
+  const turnLeft=keys.has('ArrowLeft')||keys.has('a')||keys.has('A'),turnRight=keys.has('ArrowRight')||keys.has('d')||keys.has('D');steer+=(Number(turnRight)-Number(turnLeft)-steer)*Math.min(1,dt*4.5);
+  const travel=speed/3.6*dt;distance+=travel/1000;bike.position.x=THREE.MathUtils.damp(bike.position.x,steer*2.3,4.2,dt);bike.rotation.z=-steer*.12;bike.rotation.y=-steer*.08;
+  for(const group of scenery){group.position.z+=travel;if(group.position.z>18)group.position.z-=190}
+  for(const dash of dashes){dash.position.z+=travel;if(dash.position.z>8)dash.position.z-=240}
+  const wheelTurn=travel/.43;frontWheel.rotation.x-=wheelTurn;rearWheel.rotation.x-=wheelTurn;
+  let targetPos,targetLook;if(viewMode==='rider'){targetPos=new THREE.Vector3(bike.position.x,2.1,.04);targetLook=new THREE.Vector3(bike.position.x+steer*.5,1.8,-24)}else{targetPos=new THREE.Vector3(bike.position.x*.7,4.6,9.5);targetLook=new THREE.Vector3(bike.position.x*.35,1.05,-12)}
+  camera.position.lerp(targetPos,Math.min(1,dt*3.2));camera.lookAt(targetLook);
+  document.getElementById('speed').textContent=String(Math.round(speed));document.getElementById('distance').textContent='दूरी '+distance.toFixed(2)+' km';
+  if(acceleratingNow)statusEl.textContent='राइड जारी है · '+(speed<1?'गति पकड़ रहे हैं…':'रास्ता खुला है, सफर का आनंद लें');else if(speed>1)statusEl.textContent='धीरे-धीरे रफ्तार कम हो रही है';else statusEl.textContent='▲ एक्सेलरेट दबाकर राइड शुरू करें';
+  renderer.render(scene,camera)
+}
+function hold(id,action){const button=document.getElementById(id);button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture?.(e.pointerId);action(true);button.classList.add('pressed')});const release=e=>{if(e)e.preventDefault();action(false);button.classList.remove('pressed')};button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release)}
+hold('go',v=>accelerating=v);hold('brake',v=>braking=v);
+for(const [id,key] of [['left','ArrowLeft'],['right','ArrowRight']])hold(id,v=>{if(v)keys.add(key);else keys.delete(key)});
+addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys.add(e.key)});addEventListener('keyup',e=>keys.delete(e.key));addEventListener('blur',()=>{keys.clear();accelerating=false;braking=false});
 const locations={'दरभंगा':['लहेरियासराय','दरभंगा टावर','बेनीपुर','बहादुरपुर','केवटी'],'मधुबनी':['मधुबनी शहर','झंझारपुर','जयनगर','बेनीपट्टी','फुलपरास'],'समस्तीपुर':['समस्तीपुर शहर','रोसड़ा','दलसिंहसराय','पूसा'],'सीतामढ़ी':['सीतामढ़ी शहर','पुपरी','बेलसंड','बैरगनिया'],'मुजफ्फरपुर':['मुजफ्फरपुर शहर','मीनापुर','कांटी','सकरा']};
-function draw(){ctx.clearRect(0,0,w,h);
- // sky and rolling fields
- let sky=ctx.createLinearGradient(0,0,0,h*.58);sky.addColorStop(0,'#65bde9');sky.addColorStop(1,'#d7f0f3');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h*.58);
- ctx.fillStyle='#4b963f';ctx.fillRect(0,h*.48,w,h*.52);
- // distant village houses and trees
- for(let i=0;i<14;i++){let x=((i*137+roadShift*.15)%(w+100))-40,y=h*.43+(i%3)*9;ctx.fillStyle='#286a38';ctx.beginPath();ctx.arc(x,y,15,0,Math.PI*2);ctx.fill();ctx.fillStyle=['#d98c54','#e7c66c','#b96e52'][i%3];ctx.fillRect(x-13,y+8,26,23);ctx.fillStyle='#77452e';ctx.beginPath();ctx.moveTo(x-17,y+8);ctx.lineTo(x,y-7);ctx.lineTo(x+17,y+8);ctx.fill();}
- // perspective road
- let cx=w/2+steer*16;ctx.fillStyle='#555b60';ctx.beginPath();ctx.moveTo(cx-w*.07,h*.48);ctx.lineTo(cx+w*.07,h*.48);ctx.lineTo(w*.92,h);ctx.lineTo(w*.08,h);ctx.closePath();ctx.fill();
- ctx.strokeStyle='#f4e6b4';ctx.lineWidth=3;ctx.setLineDash([22,22]);ctx.lineDashOffset=-roadShift;ctx.beginPath();ctx.moveTo(cx,h*.5);ctx.lineTo(cx,h);ctx.stroke();ctx.setLineDash([]);
- // roadside
- ctx.fillStyle='#d7c39a';ctx.fillRect(0,h*.49,w*.12,h*.51);ctx.fillRect(w*.88,h*.49,w*.12,h*.51);
- // bike rear silhouette
- let bx=w/2+steer*75,by=h*.79;ctx.fillStyle='#171c22';ctx.beginPath();ctx.ellipse(bx,by+34,24,39,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#252d35';ctx.fillRect(bx-34,by-28,68,62);ctx.fillStyle='#e6a12c';ctx.fillRect(bx-20,by-22,40,18);ctx.fillStyle='#111';ctx.beginPath();ctx.arc(bx,by-42,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f8f0d7';ctx.fillRect(bx-7,by-55,14,8);
- ctx.fillStyle='#fff';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText(document.getElementById('bike').value,bx,by+91);
- ctx.fillStyle='#fff';ctx.font='13px system-ui';ctx.fillText('SPEED '+Math.round(speed*45)+' km/h',w/2, h-18);
- roadShift+=speed*2.3;requestAnimationFrame(draw)}
-draw();
-function tick(){if(speed>0){dist+=speed*.02;document.getElementById('status').textContent='बाइक चल रही है • दूरी '+dist.toFixed(1)+' km';} }
-setInterval(tick,100);
-function hold(id,fn){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();fn(true)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>fn(false)))}
-hold('go',v=>speed=v?Math.min(2.2,speed+.12):speed);hold('brake',v=>{if(v)speed=0});hold('left',v=>steer=v?-1:0);hold('right',v=>steer=v?1:0);
-addEventListener('keydown',e=>{if(e.key==='ArrowUp')speed=Math.min(2.2,speed+.15);if(e.key==='ArrowDown')speed=0;if(e.key==='ArrowLeft')steer=-1;if(e.key==='ArrowRight')steer=1});
-addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer=0});
 const map=document.getElementById('map'),places=document.getElementById('places');
-for(const [d,ps] of Object.entries(locations)){let head=document.createElement('div');head.style.gridColumn='1/-1';head.innerHTML='<h3>'+d+'</h3>';places.appendChild(head);for(const p of ps){let b=document.createElement('button');b.className='place';b.textContent='📍 '+p;b.onclick=()=>{district=d;place=p;document.getElementById('info').textContent='जिला: '+d+' | जगह: '+p;map.style.display='none';speed=0;document.getElementById('status').textContent='गंतव्य चुना गया: '+p+' (डेमो रूट)'};places.appendChild(b)}}
-document.getElementById('mapbtn').onclick=()=>map.style.display='block';document.getElementById('close').onclick=()=>map.style.display='none';
-</script></body></html>
+for(const [district,names] of Object.entries(locations)){const heading=document.createElement('div');heading.className='district-title';heading.textContent='जिला · '+district;places.appendChild(heading);for(const place of names){const button=document.createElement('button');button.className='place';button.textContent='📍 '+place;button.addEventListener('click',()=>{document.getElementById('info').textContent='📍 '+district+' · '+place;map.classList.remove('open');speed=0;distance=0;window.scrollTo(0,0);document.getElementById('status').textContent=place+' की ओर नई 3D राइड तैयार है'});places.appendChild(button)}}
+document.getElementById('mapbtn').addEventListener('click',()=>map.classList.add('open'));document.getElementById('close').addEventListener('click',()=>map.classList.remove('open'));map.addEventListener('click',e=>{if(e.target===map)map.classList.remove('open')});
+loader.classList.add('hidden');tick();
+</script>
+</body>
+</html>

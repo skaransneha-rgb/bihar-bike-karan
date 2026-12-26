@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bihar Bike Explorer 3D — Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101923;color:#fff;font-family:system-ui,Arial;overflow:hidden}
+#game{display:block;width:100vw;height:100dvh;background:linear-gradient(#75c7ed 0%,#c5e9f2 45%,#5b9d45 46%,#32652f 100%)}
+.panel{position:fixed;left:12px;top:12px;background:#101923dd;padding:12px 14px;border:1px solid #ffffff35;border-radius:14px;max-width:calc(100vw - 24px);backdrop-filter:blur(8px)}
+h1{font-size:17px;margin:0 0 6px}.sub{font-size:12px;color:#c9d6df}.controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;pointer-events:none}
+.pad{display:flex;gap:12px;pointer-events:auto}.ctrl{width:64px;height:64px;border-radius:50%;border:2px solid #ffffff99;background:#101923bb;color:white;font-size:25px;font-weight:bold;touch-action:none}
+#go{width:76px;height:76px;background:#e58b24dd}.topright{position:fixed;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:48%}
+select,button{border:0;border-radius:10px;padding:10px;background:#142333;color:white;font-weight:600}#mapbtn{background:#f3b13b;color:#17202a}
+#status{position:fixed;bottom:106px;left:50%;transform:translateX(-50%);background:#101923cc;padding:8px 12px;border-radius:20px;font-size:13px;white-space:nowrap}
+#map{display:none;position:fixed;inset:0;background:#101923f2;padding:20px;overflow:auto}#map h2{margin:12px 0}.districts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.place{padding:16px;background:#1c3444;border:1px solid #ffffff30;border-radius:12px;text-align:left;color:white}#close{margin-top:14px;background:#e58b24;color:#111}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="panel"><h1>🏍️ Bihar Bike Explorer 3D</h1><div class="sub">3D-style riding demo • शुरुआती संस्करण</div><div id="info">जिला: दरभंगा | जगह: लहेरियासराय</div></div>
+<div class="topright"><select id="bike"><option>Yamaha R15</option><option>Hero Splendor</option><option>TVS Apache</option><option>Honda Activa</option><option>Royal Enfield Bullet</option></select><button id="mapbtn">🗺️ जगह चुनें</button></div>
+<div id="status">चलाने के लिए तीर दबाएँ या स्क्रीन के बटन छुएँ</div>
+<div class="controls"><div class="pad"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><div class="pad"><button class="ctrl" id="brake">■</button><button class="ctrl" id="go">▲</button></div></div>
+<div id="map"><h2>🗺️ अपना जिला और जगह चुनें</h2><p class="sub">यह अभी डेमो लोकेशन सूची है; असली गाँव/सड़क मैप अगले चरण में जोड़ा जाएगा।</p><div class="districts" id="places"></div><button id="close">वापस गेम में</button></div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d');let w,h,steer=0,speed=0,dist=0,roadShift=0;
+function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);w=innerWidth;h=innerHeight}addEventListener('resize',resize);resize();
+let district='दरभंगा',place='लहेरियासराय';
+const locations={'दरभंगा':['लहेरियासराय','दरभंगा टावर','बेनीपुर','बहादुरपुर','केवटी'],'मधुबनी':['मधुबनी शहर','झंझारपुर','जयनगर','बेनीपट्टी','फुलपरास'],'समस्तीपुर':['समस्तीपुर शहर','रोसड़ा','दलसिंहसराय','पूसा'],'सीतामढ़ी':['सीतामढ़ी शहर','पुपरी','बेलसंड','बैरगनिया'],'मुजफ्फरपुर':['मुजफ्फरपुर शहर','मीनापुर','कांटी','सकरा']};
+function draw(){ctx.clearRect(0,0,w,h);
+ // sky and rolling fields
+ let sky=ctx.createLinearGradient(0,0,0,h*.58);sky.addColorStop(0,'#65bde9');sky.addColorStop(1,'#d7f0f3');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h*.58);
+ ctx.fillStyle='#4b963f';ctx.fillRect(0,h*.48,w,h*.52);
+ // distant village houses and trees
+ for(let i=0;i<14;i++){let x=((i*137+roadShift*.15)%(w+100))-40,y=h*.43+(i%3)*9;ctx.fillStyle='#286a38';ctx.beginPath();ctx.arc(x,y,15,0,Math.PI*2);ctx.fill();ctx.fillStyle=['#d98c54','#e7c66c','#b96e52'][i%3];ctx.fillRect(x-13,y+8,26,23);ctx.fillStyle='#77452e';ctx.beginPath();ctx.moveTo(x-17,y+8);ctx.lineTo(x,y-7);ctx.lineTo(x+17,y+8);ctx.fill();}
+ // perspective road
+ let cx=w/2+steer*16;ctx.fillStyle='#555b60';ctx.beginPath();ctx.moveTo(cx-w*.07,h*.48);ctx.lineTo(cx+w*.07,h*.48);ctx.lineTo(w*.92,h);ctx.lineTo(w*.08,h);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#f4e6b4';ctx.lineWidth=3;ctx.setLineDash([22,22]);ctx.lineDashOffset=-roadShift;ctx.beginPath();ctx.moveTo(cx,h*.5);ctx.lineTo(cx,h);ctx.stroke();ctx.setLineDash([]);
+ // roadside
+ ctx.fillStyle='#d7c39a';ctx.fillRect(0,h*.49,w*.12,h*.51);ctx.fillRect(w*.88,h*.49,w*.12,h*.51);
+ // bike rear silhouette
+ let bx=w/2+steer*75,by=h*.79;ctx.fillStyle='#171c22';ctx.beginPath();ctx.ellipse(bx,by+34,24,39,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#252d35';ctx.fillRect(bx-34,by-28,68,62);ctx.fillStyle='#e6a12c';ctx.fillRect(bx-20,by-22,40,18);ctx.fillStyle='#111';ctx.beginPath();ctx.arc(bx,by-42,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f8f0d7';ctx.fillRect(bx-7,by-55,14,8);
+ ctx.fillStyle='#fff';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText(document.getElementById('bike').value,bx,by+91);
+ ctx.fillStyle='#fff';ctx.font='13px system-ui';ctx.fillText('SPEED '+Math.round(speed*45)+' km/h',w/2, h-18);
+ roadShift+=speed*2.3;requestAnimationFrame(draw)}
+draw();
+function tick(){if(speed>0){dist+=speed*.02;document.getElementById('status').textContent='बाइक चल रही है • दूरी '+dist.toFixed(1)+' km';} }
+setInterval(tick,100);
+function hold(id,fn){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();fn(true)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>fn(false)))}
+hold('go',v=>speed=v?Math.min(2.2,speed+.12):speed);hold('brake',v=>{if(v)speed=0});hold('left',v=>steer=v?-1:0);hold('right',v=>steer=v?1:0);
+addEventListener('keydown',e=>{if(e.key==='ArrowUp')speed=Math.min(2.2,speed+.15);if(e.key==='ArrowDown')speed=0;if(e.key==='ArrowLeft')steer=-1;if(e.key==='ArrowRight')steer=1});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')steer=0});
+const map=document.getElementById('map'),places=document.getElementById('places');
+for(const [d,ps] of Object.entries(locations)){let head=document.createElement('div');head.style.gridColumn='1/-1';head.innerHTML='<h3>'+d+'</h3>';places.appendChild(head);for(const p of ps){let b=document.createElement('button');b.className='place';b.textContent='📍 '+p;b.onclick=()=>{district=d;place=p;document.getElementById('info').textContent='जिला: '+d+' | जगह: '+p;map.style.display='none';speed=0;document.getElementById('status').textContent='गंतव्य चुना गया: '+p+' (डेमो रूट)'};places.appendChild(b)}}
+document.getElementById('mapbtn').onclick=()=>map.style.display='block';document.getElementById('close').onclick=()=>map.style.display='none';
+</script></body></html>
